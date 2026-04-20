@@ -6,7 +6,13 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
     />
-    <title>问硬币 · 手机 Demo</title>
+    <meta name="theme-color" content="#f7efe3" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="问硬币" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <title>问硬币</title>
     <style>
       :root {
         --bg-top: #f7efe3;
@@ -99,7 +105,7 @@
 
       .panel {
         margin-top: 14px;
-        padding: 16px 14px 14px;
+        padding: 14px 14px 14px;
       }
 
       .label {
@@ -111,8 +117,8 @@
 
       textarea {
         width: 100%;
-        min-height: 92px;
-        padding: 14px;
+        min-height: 86px;
+        padding: 13px 14px;
         border: 1px solid rgba(126, 95, 54, 0.1);
         border-radius: 18px;
         background: var(--panel-strong);
@@ -127,8 +133,8 @@
 
       .scene {
         position: relative;
-        height: 248px;
-        margin-top: 12px;
+        height: 228px;
+        margin-top: 8px;
         display: grid;
         place-items: end center;
         perspective: 1100px;
@@ -136,8 +142,8 @@
 
       .coin-wrap {
         position: relative;
-        width: 138px;
-        height: 182px;
+        width: 128px;
+        height: 168px;
         display: grid;
         place-items: center;
         transform-origin: center bottom;
@@ -162,8 +168,8 @@
 
       .coin {
         position: relative;
-        width: 108px;
-        height: 108px;
+        width: 98px;
+        height: 98px;
         transform-style: preserve-3d;
         filter: drop-shadow(0 16px 18px rgba(97, 62, 16, 0.18));
       }
@@ -196,14 +202,14 @@
       }
 
       .coin-core {
-        width: 62px;
-        height: 62px;
+        width: 58px;
+        height: 58px;
         display: grid;
         place-items: center;
         border-radius: 50%;
         border: 2px solid rgba(255, 242, 201, 0.44);
         background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02));
-        font-size: 32px;
+        font-size: 30px;
         color: #fff9e8;
         text-shadow: 0 2px 8px rgba(97, 62, 16, 0.35);
       }
@@ -240,6 +246,9 @@
 
       .btn {
         width: 100%;
+        position: sticky;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        z-index: 4;
         padding: 14px 18px;
         border: none;
         border-radius: 999px;
@@ -266,6 +275,23 @@
       .result {
         margin-top: 14px;
         padding: 16px 14px;
+      }
+
+      .install-note {
+        width: min(100%, 460px);
+        margin: 0 auto 12px;
+        padding: 12px 14px;
+        border-radius: 18px;
+        background: rgba(255, 248, 239, 0.84);
+        border: 1px solid var(--line);
+        box-shadow: 0 12px 28px rgba(105, 76, 39, 0.08);
+        color: var(--soft);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .install-note strong {
+        color: var(--accent-deep);
       }
 
       .meta,
@@ -337,6 +363,10 @@
           <h1>把话说给硬币听</h1>
           <p class="intro">输入你想说的话，点一下抛硬币。它会飞起、旋转、落地，然后给你一个偏含混的回应。</p>
         </section>
+
+        <div class="install-note">
+          <strong>像 App 一样使用：</strong>在 iPhone 的 Safari 里点“分享”，再点“添加到主屏幕”。
+        </div>
 
         <section class="panel">
           <label class="label" for="questionInput">想问什么，想说什么，都可以留给这枚硬币。</label>
