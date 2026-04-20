@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    />
+    <title>问硬币 · 手机 Demo</title>
+    <style>
+      :root {
+        --bg-top: #f7efe3;
+        --bg-bottom: #d9edf0;
+        --panel: rgba(255, 251, 246, 0.88);
+        --panel-strong: rgba(255, 248, 239, 0.96);
+        --text: #3d2f23;
+        --soft: #6d5b49;
+        --accent: #c4883e;
+        --accent-deep: #8c5b27;
+        --line: rgba(126, 95, 54, 0.12);
+        --shadow: rgba(105, 76, 39, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.82), transparent 34%),
+          radial-gradient(circle at bottom right, rgba(255, 214, 153, 0.24), transparent 26%),
+          linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+        overflow-x: hidden;
+      }
+
+      .app {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding:
+          max(14px, env(safe-area-inset-top))
+          14px
+          max(24px, env(safe-area-inset-bottom))
+          14px;
+      }
+
+      .shell {
+        width: min(100%, 460px);
+        margin: 0 auto;
+      }
+
+      .hero,
+      .panel,
+      .result {
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--panel);
+        box-shadow: 0 16px 36px var(--shadow);
+      }
+
+      .hero {
+        padding: 18px 16px 16px;
+        background:
+          radial-gradient(circle at top left, rgba(255, 232, 182, 0.4), transparent 36%),
+          linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(250, 244, 233, 0.92));
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+        color: #fffaf2;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      h1 {
+        margin: 14px 0 8px;
+        font-size: clamp(28px, 8vw, 38px);
+        line-height: 1.12;
+      }
+
+      .intro {
+        margin: 0;
+        color: var(--soft);
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .panel {
+        margin-top: 14px;
+        padding: 16px 14px 14px;
+      }
+
+      .label {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--soft);
+        font-size: 14px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 92px;
+        padding: 14px;
+        border: 1px solid rgba(126, 95, 54, 0.1);
+        border-radius: 18px;
+        background: var(--panel-strong);
+        color: var(--text);
+        font: inherit;
+        font-size: 16px;
+        line-height: 1.6;
+        resize: vertical;
+        outline: none;
+        box-shadow: inset 0 1px 10px rgba(120, 90, 46, 0.06);
+      }
+
+      .scene {
+        position: relative;
+        height: 248px;
+        margin-top: 12px;
+        display: grid;
+        place-items: end center;
+        perspective: 1100px;
+      }
+
+      .coin-wrap {
+        position: relative;
+        width: 138px;
+        height: 182px;
+        display: grid;
+        place-items: center;
+        transform-origin: center bottom;
+      }
+
+      .coin-wrap::after {
+        content: "";
+        position: absolute;
+        bottom: 10px;
+        width: 92px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(66, 49, 23, 0.16);
+        filter: blur(12px);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+      }
+
+      .coin-wrap.is-tossing::after {
+        transform: scale(0.58);
+        opacity: 0.42;
+      }
+
+      .coin {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        transform-style: preserve-3d;
+        filter: drop-shadow(0 16px 18px rgba(97, 62, 16, 0.18));
+      }
+
+      .coin-face {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        backface-visibility: hidden;
+        border: 4px solid rgba(255, 244, 205, 0.72);
+        box-shadow:
+          inset 0 3px 14px rgba(255, 255, 255, 0.62),
+          inset 0 -12px 20px rgba(105, 67, 15, 0.24),
+          0 8px 18px rgba(136, 91, 29, 0.22);
+      }
+
+      .front {
+        background:
+          radial-gradient(circle at 28% 24%, rgba(255, 251, 216, 0.96), transparent 20%),
+          radial-gradient(circle at 35% 30%, #f7dfa1, #d39a48 58%, #8d591d 84%, #5d3612);
+      }
+
+      .back {
+        background:
+          radial-gradient(circle at 26% 22%, rgba(255, 245, 216, 0.9), transparent 18%),
+          radial-gradient(circle at 35% 32%, #f1cea6, #c87e49 60%, #88471f 86%, #5e2e16);
+        transform: rotateY(180deg);
+      }
+
+      .coin-core {
+        width: 62px;
+        height: 62px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 242, 201, 0.44);
+        background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02));
+        font-size: 32px;
+        color: #fff9e8;
+        text-shadow: 0 2px 8px rgba(97, 62, 16, 0.35);
+      }
+
+      .coin-edge {
+        position: absolute;
+        inset: 6px;
+        border-radius: 50%;
+        border: 7px solid rgba(146, 95, 32, 0.7);
+        transform: translateZ(-6px);
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 220, 149, 0.4) 0 3px,
+            rgba(138, 88, 30, 0.65) 3px 6px
+          );
+      }
+
+      .coin.show-front {
+        transform: rotateY(0deg);
+      }
+
+      .coin.show-back {
+        transform: rotateY(180deg);
+      }
+
+      .coin-wrap.is-tossing {
+        animation: tossArc 2.15s cubic-bezier(0.22, 0.78, 0.18, 1) forwards;
+      }
+
+      .coin-wrap.is-tossing .coin {
+        animation: spinFast 2.15s linear forwards;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px 18px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+        color: #fffaf2;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 12px 24px rgba(126, 84, 30, 0.24);
+      }
+
+      .btn:disabled {
+        opacity: 0.82;
+      }
+
+      .tip {
+        margin: 10px 2px 0;
+        color: rgba(109, 91, 73, 0.82);
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      .result {
+        margin-top: 14px;
+        padding: 16px 14px;
+      }
+
+      .meta,
+      .echo,
+      .quote {
+        color: var(--soft);
+      }
+
+      .meta {
+        font-size: 13px;
+      }
+
+      .echo {
+        margin-top: 10px;
+        font-size: 14px;
+        line-height: 1.65;
+        word-break: break-word;
+      }
+
+      .answer {
+        margin: 10px 0 8px;
+        color: var(--accent-deep);
+        font-size: clamp(26px, 7vw, 34px);
+        font-weight: 700;
+      }
+
+      .quote {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.72;
+      }
+
+      @keyframes tossArc {
+        0% {
+          transform: translateY(0) scale(1) rotateZ(0deg);
+        }
+        18% {
+          transform: translateY(-118px) scale(1.03) rotateZ(-10deg);
+        }
+        44% {
+          transform: translateY(-228px) scale(1.08) rotateZ(2deg);
+        }
+        76% {
+          transform: translateY(-28px) scale(0.98) rotateZ(8deg);
+        }
+        88% {
+          transform: translateY(14px) scale(0.96) rotateZ(-4deg);
+        }
+        100% {
+          transform: translateY(0) scale(1) rotateZ(0deg);
+        }
+      }
+
+      @keyframes spinFast {
+        from {
+          transform: rotateX(0deg) rotateY(0deg);
+        }
+        to {
+          transform: rotateX(2160deg) rotateY(1440deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div class="shell">
+        <section class="hero">
+          <span class="badge">MOBILE DEMO</span>
+          <h1>把话说给硬币听</h1>
+          <p class="intro">输入你想说的话，点一下抛硬币。它会飞起、旋转、落地，然后给你一个偏含混的回应。</p>
+        </section>
+
+        <section class="panel">
+          <label class="label" for="questionInput">想问什么，想说什么，都可以留给这枚硬币。</label>
+          <textarea
+            id="questionInput"
+            placeholder="比如：我该继续等下去吗？"
+          ></textarea>
+
+          <div class="scene">
+            <div class="coin-wrap" id="coinWrap">
+              <div class="coin" id="coin">
+                <div class="coin-face front"><span class="coin-core">正</span></div>
+                <div class="coin-face back"><span class="coin-core">反</span></div>
+                <div class="coin-edge"></div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn" id="tossButton" type="button">抛一下硬币</button>
+          <p class="tip">手机浏览器第一次点击后，音效通常会更稳定。</p>
+        </section>
+
+        <section class="result">
+          <div class="meta">硬币的回声</div>
+          <div class="echo" id="questionEcho">你还没有开口，风已经替你保留了沉默。</div>
+          <div class="answer" id="resultValue">静待风起</div>
+          <p class="quote" id="quote">万物未定时，连沉默也有方向。</p>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const coinWrap = document.getElementById("coinWrap");
+      const coin = document.getElementById("coin");
+      const tossButton = document.getElementById("tossButton");
+      const questionInput = document.getElementById("questionInput");
+      const questionEcho = document.getElementById("questionEcho");
+      const resultValue = document.getElementById("resultValue");
+      const quote = document.getElementById("quote");
+
+      const quotes = [
+        "也许该靠近一点，但不必立刻伸手。",
+        "现在不是明白的时候，却像是转身的时候。",
+        "它没有说是，也没有真正说不。",
+        "有些门像在关闭，其实只是让你慢一点。",
+        "若你执意追问，答案会退后半步。",
+        "风向偏了些，但路未必错了。",
+        "此刻的犹豫，也可能是一种温柔的允许。",
+        "事情未定，却已经悄悄开始了。",
+        "别急着把它解释清楚，先让心安静下来。",
+        "你听见的是回声，真正的话还在路上。",
+        "它像是在提醒你，再等等看。",
+        "不必马上决定，有些结果会自己浮出来。"
+      ];
+
+      let isTossing = false;
+      let audioContext = null;
+
+      function secureRandomIndex(max) {
+        const values = new Uint32Array(1);
+        window.crypto.getRandomValues(values);
+        return values[0] % max;
+      }
+
+      function randomResult() {
+        return secureRandomIndex(2) === 0 ? "正面" : "反面";
+      }
+
+      function randomQuote() {
+        return quotes[secureRandomIndex(quotes.length)];
+      }
+
+      function updateQuestionEcho() {
+        const text = questionInput.value.trim();
+        questionEcho.textContent = text
+          ? `你说：${text}`
+          : "你还没有开口，风已经替你保留了沉默。";
+      }
+
+      function showResult(result) {
+        coin.classList.remove("show-front", "show-back");
+        coin.classList.add(result === "正面" ? "show-front" : "show-back");
+        resultValue.textContent = result === "正面" ? "偏向肯定" : "偏向保留";
+        quote.textContent = randomQuote();
+      }
+
+      function ensureAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+
+        if (!audioContext) {
+          audioContext = new AudioCtx();
+        }
+
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+
+        return audioContext;
+      }
+
+      function playTone(ctx, startAt, frequency, duration, gainValue, type) {
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.type = type || "sine";
+        oscillator.frequency.setValueAtTime(frequency, startAt);
+        oscillator.frequency.exponentialRampToValueAtTime(
+          Math.max(140, frequency * 0.72),
+          startAt + duration
+        );
+
+        gainNode.gain.setValueAtTime(0.0001, startAt);
+        gainNode.gain.exponentialRampToValueAtTime(gainValue, startAt + 0.01);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + duration);
+      }
+
+      function playCoinSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        playTone(ctx, now, 960, 0.12, 0.08, "triangle");
+        playTone(ctx, now + 0.04, 1480, 0.18, 0.045, "sine");
+        playTone(ctx, now + 1.78, 1240, 0.16, 0.1, "triangle");
+        playTone(ctx, now + 1.84, 820, 0.24, 0.06, "sine");
+        playTone(ctx, now + 1.93, 1640, 0.14, 0.03, "triangle");
+      }
+
+      function tossCoin() {
+        if (isTossing) return;
+
+        isTossing = true;
+        tossButton.disabled = true;
+        updateQuestionEcho();
+        resultValue.textContent = "天意翻转中...";
+        quote.textContent = "让硬币先飞一会儿。";
+
+        const result = randomResult();
+        playCoinSound();
+
+        coinWrap.classList.remove("is-tossing");
+        void coinWrap.offsetWidth;
+        coinWrap.classList.add("is-tossing");
+
+        window.setTimeout(() => {
+          coinWrap.classList.remove("is-tossing");
+          showResult(result);
+          tossButton.disabled = false;
+          isTossing = false;
+        }, 2150);
+      }
+
+      questionInput.addEventListener("input", updateQuestionEcho);
+      tossButton.addEventListener("click", tossCoin);
+      document.body.addEventListener("touchstart", ensureAudioContext, { passive: true });
+      showResult(randomResult());
+    </script>
+  </body>
+</html>
